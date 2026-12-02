@@ -13,14 +13,14 @@ export function Gallery() {
       {IMAGES.map((img) => (
         <div
           key={img.src}
-          className="relative shrink-0 w-[260px] sm:w-[300px] aspect-[4/3] rounded-2xl overflow-hidden snap-start"
+          className="group relative shrink-0 w-[260px] sm:w-[300px] aspect-[4/3] rounded-2xl overflow-hidden snap-start"
         >
           <Image
             src={img.src}
             alt={img.alt}
             fill
             sizes="300px"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
       ))}

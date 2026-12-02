@@ -5,6 +5,31 @@ export interface ServiceCategory {
   items: string[];
 }
 
+export interface TextRun {
+  text: string;
+  bold?: boolean;
+  italic?: boolean;
+}
+
+export type Paragraph = TextRun[];
+
+export interface DienstenCategory {
+  id: string;
+  number: number;
+  slug: string;
+  title: string;
+  intro: string;
+}
+
+export interface DienstItem {
+  id: string;
+  slug: string;
+  categorySlug: string;
+  title: string;
+  shortDescription: string;
+  body: Paragraph[];
+}
+
 export interface Project {
   title: string;
   description: string;

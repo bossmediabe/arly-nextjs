@@ -48,3 +48,27 @@ body {
     min-height: 44px;
   }
 }
+
+/* Above-the-fold entrance animation for the hero — plain CSS (no IntersectionObserver
+   needed since it's always in the initial viewport, and this avoids any LCP delay risk
+   from JS-gated opacity on the priority hero image). */
+@keyframes fade-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-in {
+  animation: fade-up-in 0.7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-in {
+    animation: none;
+  }
+}

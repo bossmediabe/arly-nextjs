@@ -1,4 +1,5 @@
 import { MessageCircle } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 import type { HomeContent } from "@/content/types";
 import { Gallery } from "./Gallery";
 
@@ -8,7 +9,7 @@ export function About({ content }: { content: HomeContent["about"] }) {
       <div className="mx-auto max-w-[1360px] px-5 sm:px-10 py-16 sm:py-24 flex flex-col gap-16">
         {/* Title | Content — real two-column flex that only wraps when it truly can't fit,
             never snaps to a fixed breakpoint like the old site did. */}
-        <div className="flex flex-wrap gap-10 lg:gap-16">
+        <Reveal as="div" className="flex flex-wrap gap-10 lg:gap-16">
           <div className="flex-1 min-w-[280px] basis-[320px] flex flex-col gap-5">
             <span className="inline-flex self-start rounded-full bg-bg-mid px-4 py-1.5 text-xs font-semibold text-ink-mid">
               {content.badge}
@@ -46,9 +47,11 @@ export function About({ content }: { content: HomeContent["about"] }) {
               {content.paragraph}
             </p>
           </div>
-        </div>
+        </Reveal>
 
-        <Gallery />
+        <Reveal delay={150}>
+          <Gallery />
+        </Reveal>
       </div>
     </section>
   );
