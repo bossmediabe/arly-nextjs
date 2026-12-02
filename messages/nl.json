@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "services": "Diensten",
+    "ourWork": "Ons werk",
+    "projects": "Projecten",
+    "testimonials": "Getuigenissen",
+    "faq": "FAQ",
+    "about": "Over ons",
+    "contact": "Contact",
+    "requestQuote": "Offerte aanvragen"
+  },
+  "footer": {
+    "quickLinks": "Snelle links",
+    "language": "Taal",
+    "followUs": "Volg ons",
+    "email": "E-mail",
+    "phone": "Telefoon",
+    "copyright": "© {year} Arly Construct. Alle rechten voorbehouden.",
+    "credit": "Website ontworpen door Digi Orange Agency",
+    "tagline": "YOUR VISION OUR EXPERTISE"
+  },
+  "common": {
+    "whatsapp": "WhatsApp · Snel contact"
+  }
+}

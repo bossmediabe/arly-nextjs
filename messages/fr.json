@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "services": "Services",
+    "ourWork": "Notre travail",
+    "projects": "Projets",
+    "testimonials": "Témoignages",
+    "faq": "FAQ",
+    "about": "À propos",
+    "contact": "Contact",
+    "requestQuote": "Demander un devis"
+  },
+  "footer": {
+    "quickLinks": "Liens rapides",
+    "language": "Langue",
+    "followUs": "Suivez-nous",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "copyright": "© {year} Arly Construct. Tous droits réservés.",
+    "credit": "Site conçu par Digi Orange Agency",
+    "tagline": "YOUR VISION OUR EXPERTISE"
+  },
+  "common": {
+    "whatsapp": "WhatsApp · Contact rapide"
+  }
+}
