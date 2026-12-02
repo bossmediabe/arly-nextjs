@@ -1,5 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import type { HomeContent } from "@/content/types";
+import { Gallery } from "./Gallery";
 
 export function About({ content }: { content: HomeContent["about"] }) {
   return (
@@ -46,6 +47,8 @@ export function About({ content }: { content: HomeContent["about"] }) {
             </p>
           </div>
         </div>
+
+        <Gallery />
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { HomeContent } from "@/content/types";
@@ -12,17 +12,21 @@ export function Hero({ content }: { content: HomeContent["hero"] }) {
             {content.title}
           </h1>
           <p className="text-text-light text-base sm:text-lg max-w-xl">{content.description}</p>
+          {/* Ghost pill + separate arrow circle, matching the original hero CTA */}
           <Link
             href="/#contact"
-            className="self-start rounded-full bg-accent hover:bg-accent-hover transition-colors text-white font-semibold px-7 py-4 min-h-[44px] inline-flex items-center"
+            className="self-start inline-flex items-center gap-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors pl-6 pr-1.5 py-1.5 min-h-[44px]"
           >
-            {content.cta}
+            <span className="font-medium text-sm">{content.cta}</span>
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shrink-0">
+              <ArrowUpRight size={16} />
+            </span>
           </Link>
         </div>
 
         <div className="relative rounded-2xl overflow-hidden bg-bg-dark-mid aspect-[4/3] lg:aspect-[16/11]">
           <Image
-            src="/images/hero.jpg"
+            src="/images/hero-house.jpg"
             alt=""
             fill
             priority
@@ -30,7 +34,7 @@ export function Hero({ content }: { content: HomeContent["hero"] }) {
             className="object-cover"
           />
           <div className="absolute bottom-5 left-5 right-5 sm:right-auto sm:max-w-sm rounded-xl bg-ink/80 backdrop-blur p-5 flex flex-col gap-2">
-            <div className="flex gap-1 text-accent">
+            <div className="flex gap-1 text-white">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} size={16} fill="currentColor" strokeWidth={0} />
               ))}

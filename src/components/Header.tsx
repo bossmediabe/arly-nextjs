@@ -82,9 +82,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/80 border-b border-border-dark">
       <div className="mx-auto max-w-[1360px] px-5 sm:px-10 h-20 flex items-center justify-between gap-4">
-        <Logo dark />
+        <Logo dark showTagline={false} />
 
-        {/* Desktop nav */}
+        {/* Desktop nav — plain text links, "Contact" included inline like the others */}
         <nav className="hidden lg:flex items-center gap-8">
           {NAV_KEYS.map((key) => (
             <Link
@@ -95,16 +95,16 @@ export function Header() {
               {t(key)}
             </Link>
           ))}
-        </nav>
-
-        <div className="hidden lg:flex items-center gap-6">
-          <LanguageSwitcher dark />
           <Link
             href="/#contact"
-            className="rounded-full bg-accent hover:bg-accent-hover transition-colors text-white text-sm font-semibold px-6 py-3"
+            className="text-sm text-text-light hover:text-white transition-colors"
           >
             {t("contact")}
           </Link>
+        </nav>
+
+        <div className="hidden lg:flex items-center">
+          <LanguageSwitcher dark />
         </div>
 
         {/* Mobile hamburger — generous 44px+ tap target, single toggle, no hidden overlap */}
