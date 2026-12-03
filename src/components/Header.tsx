@@ -9,12 +9,11 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
-const NAV_KEYS = ["services", "ourWork", "projects", "testimonials", "faq", "about"] as const;
+const NAV_KEYS = ["services", "ourWork", "projects", "faq", "about"] as const;
 const NAV_HASH: Record<(typeof NAV_KEYS)[number], string> = {
   services: "/#services",
   ourWork: "/#our-work",
   projects: "/projects",
-  testimonials: "/#testimonials",
   faq: "/#faq",
   about: "/#about",
 };
@@ -80,7 +79,10 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-50 bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/80 border-b border-border-dark">
+    // Not sticky — scrolls away with the page like the original. Solid bg-ink (no
+    // blur/opacity) so it merges seamlessly into the dark hero directly below it,
+    // which shares the exact same background colour.
+    <header className="relative z-50 bg-ink">
       <div className="mx-auto max-w-[1360px] px-5 sm:px-10 h-20 flex items-center justify-between gap-4">
         <Logo dark showTagline={false} />
 
