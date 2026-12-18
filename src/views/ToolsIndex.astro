@@ -1,0 +1,22 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/PageHero.astro";
+import ToolShowcase from "@/components/ToolShowcase.astro";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { liveTools } from "@/data/tools";
+import { pageHero } from "@/data/heroes";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useUI(lang);
+const L = (p: string) => localizePath(p, lang);
+---
+<Base lang={lang} path="/tools" title={t.toolsPage.metaTitle} description={t.toolsPage.metaDescription}>
+  <PageHero image={pageHero.tools} dark eyebrow={t.tools.eyebrow} title={t.toolsPage.title} text={t.toolsPage.text} crumbs={[{ label: t.common.home, href: L("/") }, { label: t.toolsPage.title }]} />
+  <section class="wrap py-16 lg:py-20">
+    <div class="grid gap-6 lg:grid-cols-2 lg:gap-8">
+      {liveTools.map((tool) => <ToolShowcase tool={tool} lang={lang} open={t.tools.open} tone="light" />)}
+    </div>
+    <p class="mt-10 text-center text-[14px] text-muted">{t.toolsPage.disclaimer}</p>
+  </section>
+</Base>

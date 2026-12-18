@@ -1,0 +1,315 @@
+---
+import { Image } from "astro:assets";
+import { ArrowRight, Phone, MessageCircle, Mail, Star, Check, Plus, Quote, PenTool } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import QuickQuote from "@/components/islands/QuickQuote";
+import HouseMap from "@/components/islands/HouseMap";
+import BeforeAfter from "@/components/islands/BeforeAfter";
+import ContactForm from "@/components/islands/ContactForm";
+import SectionHead from "@/components/SectionHead.astro";
+import intro from "@/assets/intro.jpeg";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { getHomeContent, getDienstenContent } from "@/data";
+import { company } from "@/data/company";
+import { liveTools } from "@/data/tools";
+import ToolShowcase from "@/components/ToolShowcase.astro";
+import { beforeAfterPairs, pairRows } from "@/data/projects";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useUI(lang);
+const home = getHomeContent(lang);
+const { categories, projectsUi } = getDienstenContent(lang);
+const L = (p: string) => localizePath(p, lang);
+const cat = (slug: string) => categories.find((c) => c.slug === slug)!;
+const roomLinks = Object.fromEntries(
+  (
+    [
+      ["whole", "algemene-bouw-en-totaalrenovatie"],
+      ["roof", "dak-gevel-en-isolatiewerken"],
+      ["facade", "dak-gevel-en-isolatiewerken"],
+      ["bedroom", "binnenafwerking"],
+      ["bathroom", "badkamer-en-keukenrenovatie"],
+      ["living", "binnenafwerking"],
+      ["kitchen", "badkamer-en-keukenrenovatie"],
+      ["technical", "sanitair-verwarming-warmtepompen-en-ventilatie"],
+      ["basement", "ruwbouw-en-structurele-werken"],
+      ["garden", "buitenwerken-en-afwatering"],
+    ] as const
+  ).map(([room, slug]) => [room, { slug, work: cat(slug).title }]),
+) as any;
+const pairs = beforeAfterPairs(projectsUi.labels);
+---
+<Base lang={lang} path="/" title={t.meta.homeTitle} description={t.meta.homeDescription}>
+  <!-- HERO: intro film (photo as poster/fallback) + quote form side by side. Quote request is the primary action of the site. -->
+  <section class="relative isolate flex overflow-hidden bg-ink lg:min-h-[calc(100svh-117px)] lg:items-center">
+    <Image src={intro} alt="" widths={[768, 1280, 1920, 2400]} sizes="100vw" class="absolute inset-0 -z-10 size-full object-cover object-[62%_center] transition-opacity duration-[1400ms]" loading="eager" data-hero-poster fetchpriority="high" />
+    <!-- Intro film: loads after the page on larger screens and fades in once it plays. It is anchored left (under the text, clear of the form) and kept
+         (almost) at full frame instead of stretched over the wide hero, so the top of the shot is not cut off;
+         its edges melt into the navy. -->
+    <video class="hero-video absolute inset-y-0 left-0 -z-10 h-full w-auto min-w-[72%] max-w-none object-cover object-top opacity-0 transition-opacity duration-[1400ms] ease-out" muted loop playsinline preload="none" aria-hidden="true" data-hero-video>
+      <source data-src="/video/intro-v2.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-overlay absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/75 to-ink/20 max-lg:from-ink/85 max-lg:via-ink/70 max-lg:to-ink/40 max-lg:bg-gradient-to-b"></div>
+    <div class="wrap grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_minmax(0,440px)] lg:items-center lg:gap-14 lg:py-[clamp(1.25rem,4vh,4rem)]">
+      <div class="hero-copy text-white animate-fade-up">
+        <span class="eyebrow !text-oak">{t.hero.eyebrow}</span>
+        <h1 class="mt-6 text-[clamp(24px,7.4vw,38px)] leading-[1.08] sm:text-[60px] sm:leading-[1.04] lg:mt-[clamp(0.75rem,2.2vh,1.5rem)] lg:text-[clamp(40px,7.4vh,74px)]">
+          {/* Mobile: exactly two lines, broken after the comma ("Uw woning vernieuwd, / van kelder tot dak"). */}
+          {(() => { const i = t.hero.title.indexOf(", "); return i < 0 ? t.hero.title : <>{t.hero.title.slice(0, i + 1)}<br class="sm:hidden" />{" "}{t.hero.title.slice(i + 2)}</>; })()}
+        </h1>
+        <p class="mt-6 max-w-xl text-[16px] leading-[1.3] tracking-[-0.01em] text-white/80 sm:text-[19px] sm:leading-relaxed sm:tracking-normal lg:mt-[clamp(0.75rem,2.2vh,1.5rem)] lg:text-[clamp(15px,2.3vh,19px)]">{t.hero.text}</p>
+        <!-- Mobile: stacked, the design button on its own line below the quote button. -->
+        <div class="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap lg:mt-[clamp(1rem,3vh,1.75rem)]">
+          <a href={L("/offerte")} class="btn-brass">{t.hero.ctaPrimary}<ArrowRight className="size-4" /></a>
+          <a href={L("/tools/ontwerpstudio")} class="btn-ghost-light"><PenTool className="size-4" />{t.hero.ctaDesign}</a>
+        </div>
+        <ul class="mt-8 lg:mt-[clamp(1rem,3vh,2rem)] flex flex-wrap gap-x-7 gap-y-3 max-sm:text-[13.5px] text-[14.5px] text-white/85">
+          {[t.hero.trust1, t.hero.trust2, t.hero.trust3].map((x, i) => (
+            <li class={`inline-flex items-center gap-2${i < 2 ? " max-sm:hidden" : ""}`}><span class="inline-flex size-5 items-center justify-center rounded-full bg-brass"><Check className="size-3 text-white" /></span>{x}</li>
+          ))}
+        </ul>
+        <figure class="mt-10 hidden max-w-md rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur [@media(min-width:1024px)_and_(min-height:940px)]:block">
+          <div class="flex gap-0.5 text-oak">{[1, 2, 3, 4, 5].map(() => <Star className="size-4 fill-current" />)}</div>
+          <blockquote class="mt-3 text-[15px] leading-relaxed text-white/85">“{home.hero.floatingQuote}”</blockquote>
+          <figcaption class="mt-2 text-[13px] text-white/55">— {home.hero.floatingAuthor}</figcaption>
+        </figure>
+      </div>
+
+      <div id="offerte" class="rounded-[1.75rem] bg-paper p-6 shadow-[var(--shadow-lift)] sm:p-8 lg:p-[clamp(1.25rem,3.2vh,2rem)] animate-fade-up [animation-delay:120ms]">
+        <h2 class="text-[30px] leading-tight lg:text-[clamp(22px,3.6vh,30px)]">{t.quick.title}</h2>
+        <p class="mb-6 mt-2 text-[14.5px] text-muted lg:mb-[clamp(0.75rem,2vh,1.5rem)] lg:mt-1 lg:[@media(max-height:700px)]:hidden">{t.quick.subtitle}</p>
+        <div class="hidden lg:[@media(max-height:700px)]:block lg:h-3"></div>
+        <QuickQuote client:load lang={lang} t={t.quick} tf={t.form} />
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="border-b border-line bg-paper" aria-label={t.stats.title}>
+    <div class="wrap grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+      {home.stats.map((s) => (
+        <div class="px-2 py-8 sm:px-6 lg:py-10">
+          <p class="font-display text-[42px] leading-none text-brass sm:text-[52px]">{s.value}</p>
+          <p class="mt-3 max-w-[16rem] text-[14px] leading-snug text-muted">{s.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- EVERY ROOM -->
+  <section class="py-20 sm:py-28">
+    <div class="wrap">
+      <SectionHead eyebrow={t.rooms.eyebrow} title={t.rooms.title} text={t.rooms.text} />
+      <div class="mt-12" data-reveal><HouseMap client:visible lang={lang} t={t.rooms} links={roomLinks} /></div>
+    </div>
+  </section>
+
+  <!-- TOOLS: each live tool in its own light section, stacked -->
+  {liveTools.map((tool, i) => (
+    <section class:list={["py-20 sm:py-28", i % 2 === 0 && "border-y border-line bg-paper"]}>
+      <div class="wrap">
+        {i === 0 && <SectionHead eyebrow={t.tools.eyebrow} title={t.tools.title} text={t.tools.text} />}
+        <div class:list={[i === 0 && "mt-12"]}>
+          <ToolShowcase tool={tool} lang={lang} open={t.tools.open} tone="light" wide flip={i % 2 === 1} />
+        </div>
+        {i === liveTools.length - 1 && <p class="mt-8 text-center text-[13.5px] text-muted">{t.toolsPage.disclaimer}</p>}
+      </div>
+    </section>
+  ))}
+
+  <!-- SERVICES -->
+  <section class="bg-paper py-20 sm:py-28">
+    <div class="wrap">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHead eyebrow={home.services.badge} title={home.services.title} text={home.services.description} />
+        <a href={L("/diensten")} class="btn-ghost shrink-0">{t.nav.allServices}<ArrowRight className="size-4" /></a>
+      </div>
+      <div class="svc-grid mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {home.services.categories.map((c, i) => (
+          <div data-reveal><a href={L(`/diensten/categorie/${categories[i]?.slug}`)} class="svc-card p-7 sm:p-8">
+            <span class="svc-num font-display text-[15px] text-brass">{String(c.number).padStart(2, "0")}</span>
+            <h3 class="svc-title mt-3 text-[23px] leading-snug">{c.title}</h3>
+            <p class="mt-3 text-[15px] leading-relaxed text-muted">{c.description}</p>
+            <ul class="mt-5 mb-7 space-y-1.5 text-[14px]">
+              {c.items.slice(0, 4).map((it) => <li class="flex items-start gap-2"><span class="svc-dot mt-2 h-1 w-1 shrink-0 rounded-full bg-brass"></span>{it}</li>)}
+            </ul>
+            <span class="svc-more mt-auto">{t.common.readMore}<ArrowRight className="size-4" /></span>
+          </a></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE & AFTER -->
+  <section class="py-20 sm:py-28">
+    <div class="wrap">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionHead eyebrow={t.projects.eyebrow} title={t.projects.title} text={t.projects.text} />
+        <a href={L("/projects")} class="btn-ghost shrink-0">{t.projects.all}<ArrowRight className="size-4" /></a>
+      </div>
+      <div class="mt-12 space-y-8">
+        {pairRows(pairs).map((row) => (
+          <div class="flex flex-col gap-6 sm:flex-row">
+            {row.map((p) => (
+              <figure data-reveal class="min-w-0 sm:[flex:var(--grow)_1_0%]" style={`--grow: ${p.ratio}`}>
+                <BeforeAfter client:visible before={p.before} after={p.after} ratio={p.ratio} beforeLabel={t.projects.before} afterLabel={t.projects.after} alt={p.label} />
+                <figcaption class="mt-3 font-display text-[20px]">{p.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="py-20 sm:py-28">
+    <div class="wrap">
+      <SectionHead eyebrow={t.process.eyebrow} title={t.process.title} center />
+      <ol class="relative mt-14 grid gap-8 md:grid-cols-4 md:gap-6">
+        <div class="absolute left-0 right-0 top-7 hidden h-px bg-line md:block" aria-hidden="true"></div>
+        {t.process.steps.map((s, i) => (
+          <li class="relative grid grid-cols-[auto_1fr] items-center gap-x-4 md:block" data-reveal>
+            <span class="relative inline-flex size-14 items-center justify-center rounded-full border border-line bg-paper font-display text-[22px] text-brass">{i + 1}</span>
+            <h3 class="text-[22px] leading-snug md:mt-5">{s.title}</h3>
+            <p class="col-start-2 mt-2 text-[15px] leading-relaxed text-muted">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-14 flex justify-center"><a href={L("/offerte")} class="btn-brass">{t.nav.quote}<ArrowRight className="size-4" /></a></div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="overflow-hidden bg-sand py-20 sm:py-28">
+    <div class="wrap">
+      <SectionHead eyebrow={home.testimonials.badge} title={home.testimonials.title} text={home.testimonials.description} />
+    </div>
+    <div class="marquee mt-12">
+      <div class="marquee-track">
+        {[0, 1].map((copy) => home.testimonials.items.map((r) => (
+          <figure aria-hidden={copy === 1 ? "true" : undefined} class="testi flex w-[320px] shrink-0 flex-col self-start rounded-[var(--radius-card)] bg-paper p-7 sm:w-[380px]">
+          <Quote className="size-7 text-brass" />
+          <blockquote class="mt-4 text-[16px] leading-relaxed">{r.quote}</blockquote>
+          <figcaption class="mt-4 flex items-center gap-3 border-t border-line pt-4">
+            <span class="inline-flex size-10 items-center justify-center rounded-full bg-ink font-display text-[15px] text-white">{r.author.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+            <span><span class="block text-[15px] font-semibold">{r.author}</span><span class="flex gap-0.5 text-brass">{[1, 2, 3, 4, 5].map(() => <Star className="size-3.5 fill-current" />)}</span></span>
+          </figcaption>
+        </figure>
+        )))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-20 sm:py-28">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <div>
+        <SectionHead eyebrow={home.faq.badge} title={home.faq.title} text={home.faq.description} />
+        <div class="mt-8 rounded-[var(--radius-card)] bg-ink p-7 text-white">
+          <p class="font-display text-[22px]">{t.faq.more}</p>
+          <p class="mt-2 text-[15px] text-white/70">{t.faq.ask}</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href={company.whatsappHref} target="_blank" rel="noopener" class="btn-brass !py-2.5"><MessageCircle className="size-4" />WhatsApp</a>
+            <button type="button" class="btn-ghost-light !py-2.5" onclick="window.dispatchEvent(new Event('arly-open-chat'))">{t.chat.open}</button>
+          </div>
+        </div>
+      </div>
+      <div class="divide-y divide-line border-y border-line">
+        {home.faq.items.slice(0, 8).map((f, i) => (
+          <details class="group py-1" open={i === 0}>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17.5px] font-semibold [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line transition group-open:rotate-45 group-open:border-brass group-open:bg-brass group-open:text-white"><Plus className="size-4" /></span>
+            </summary>
+            <p class="pb-6 pr-12 text-[16px] leading-relaxed text-muted">{f.a}</p>
+          </details>
+        ))}
+        <details class="group/all">
+          <summary class="flex cursor-pointer list-none items-center gap-2 py-5 text-[15px] font-semibold text-brass group-open/all:hidden [&::-webkit-details-marker]:hidden">{t.faq.all} ({home.faq.items.length})<Plus className="size-4" /></summary>
+          <div class="divide-y divide-line">
+            {home.faq.items.slice(8).map((f) => (
+              <details class="group py-1">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17.5px] font-semibold [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line transition group-open:rotate-45 group-open:border-brass group-open:bg-brass group-open:text-white"><Plus className="size-4" /></span>
+                </summary>
+                <p class="pb-6 pr-12 text-[16px] leading-relaxed text-muted">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="pb-20 sm:pb-28">
+    <div class="wrap">
+      <div class="grid overflow-hidden rounded-[1.75rem] bg-ink text-white lg:grid-cols-[1fr_1.15fr]">
+        <div class="relative p-8 sm:p-12">
+          <div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>
+          <div class="relative">
+            <span class="eyebrow !text-oak">{t.cta.eyebrow}</span>
+            <h2 class="h-section mt-5">{t.cta.title}</h2>
+            <p class="mt-5 max-w-md text-[16.5px] leading-relaxed text-white/75">{t.cta.text}</p>
+            <div class="mt-9 space-y-3">
+              <a href={company.phoneHref} class="flex items-center gap-4 rounded-2xl border border-white/15 p-4 transition hover:border-white/40">
+                <span class="inline-flex size-12 items-center justify-center rounded-full bg-brass"><Phone className="size-5" /></span>
+                <span><span class="block text-[13px] text-white/60">{t.cta.callUs}</span><span class="text-[19px] font-semibold">{company.phone}</span></span>
+              </a>
+              <a href={company.whatsappHref} target="_blank" rel="noopener" class="flex items-center gap-4 rounded-2xl border border-white/15 p-4 transition hover:border-white/40">
+                <span class="inline-flex size-12 items-center justify-center rounded-full bg-[#25a35a]"><MessageCircle className="size-5" /></span>
+                <span><span class="block text-[13px] text-white/60">{t.cta.whatsappUs}</span><span class="text-[19px] font-semibold">{company.whatsapp}</span></span>
+              </a>
+              <a href={`mailto:${company.email}`} class="flex items-center gap-4 rounded-2xl border border-white/15 p-4 transition hover:border-white/40">
+                <span class="inline-flex size-12 items-center justify-center rounded-full bg-white/10"><Mail className="size-5" /></span>
+                <span><span class="block text-[13px] text-white/60">{t.cta.mailUs}</span><span class="text-[19px] font-semibold">{company.email}</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="bg-paper p-8 text-ink sm:p-12">
+          <h3 class="mb-6 text-[28px]">{t.contactPage.formTitle}</h3>
+          <ContactForm client:visible lang={lang} t={home.contact.form} tf={t.form} />
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const video = document.querySelector<HTMLVideoElement>("[data-hero-video]");
+    const copy = document.querySelector<HTMLElement>(".hero-copy");
+    // The film plays for every visitor (also with reduced motion or data saver: the client's choice — it is a quiet, muted loop).
+    if (video) {
+      // Phones: the hero stacks text above the quote form, so the film only covers the text block and fades out above the form.
+      const phone = matchMedia("(max-width: 767px)");
+      const fit = () => { video.style.height = phone.matches && copy ? `${copy.offsetTop + copy.offsetHeight + 40}px` : ""; };
+      fit();
+      addEventListener("resize", fit, { passive: true });
+
+      video.muted = video.defaultMuted = true; // set as properties too: iOS checks these, not only the attribute
+      video.playsInline = true;
+      video.autoplay = true;
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        const source = video.querySelector("source");
+        if (source?.dataset.src) source.src = source.dataset.src;
+        video.load();
+        // iOS Low Power Mode (and some Android browsers) refuse autoplay: then start the film on the visitor's first tap.
+        video.play().catch(() => {
+          const retry = () => video.play().catch(() => {});
+          addEventListener("touchend", retry, { once: true, passive: true });
+          addEventListener("click", retry, { once: true });
+        });
+      };
+      video.addEventListener("playing", () => { video.classList.remove("opacity-0"); video.closest("section")?.classList.add("video-on"); document.querySelector("[data-hero-poster]")?.classList.add("opacity-0"); }, { once: true });
+      // After the page has loaded (so the film doesn't compete with the first paint), or after 2 s at the latest on slow phones.
+      if (document.readyState === "complete") start();
+      else { addEventListener("load", start, { once: true }); setTimeout(start, 2000); }
+    }
+  </script>
+</Base>

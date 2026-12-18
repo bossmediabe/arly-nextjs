@@ -1,0 +1,62 @@
+---
+import { Phone, Mail, MessageCircle, ArrowUpRight } from "lucide-react";
+import { InstagramIcon, FacebookIcon, LinkedinIcon, YoutubeIcon } from "./icons/SocialIcons";
+import Logo from "./Logo.astro";
+import LangSwitcher from "./LangSwitcher.astro";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { company } from "@/data/company";
+import { getDienstenContent } from "@/data";
+import { liveTools } from "@/data/tools";
+
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = useUI(lang);
+const L = (p: string) => localizePath(p, lang);
+const { categories } = getDienstenContent(lang);
+const year = new Date().getFullYear();
+---
+<footer class="relative overflow-hidden bg-ink text-white/75">
+  <div class="bg-blueprint absolute inset-0 opacity-60" aria-hidden="true"></div>
+  <div class="wrap relative pb-28 pt-16 md:pb-10">
+    <div class="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
+      <div>
+        <Logo variant="light" />
+        <p class="mt-6 max-w-sm text-[15px] leading-relaxed">{t.footer.about}</p>
+        <a href={L("/offerte")} class="btn-brass mt-7">{t.nav.quote}<ArrowUpRight className="size-4" /></a>
+      </div>
+      <div>
+        <h3 class="mb-4 text-[13px] font-semibold uppercase tracking-[0.2em] text-silver">{t.footer.services}</h3>
+        <ul class="space-y-2.5 text-[14.5px]">
+          {categories.map((c) => <li><a href={L(`/diensten/categorie/${c.slug}`)} class="hover:text-white">{c.title}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="mb-4 text-[13px] font-semibold uppercase tracking-[0.2em] text-silver">{t.footer.tools}</h3>
+        <ul class="space-y-2.5 text-[14.5px]">
+          {liveTools.map((tool) => <li><a href={L(`/tools/${tool.slug}`)} class="hover:text-white">{tool.title[lang]}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="mb-4 text-[13px] font-semibold uppercase tracking-[0.2em] text-silver">{t.footer.contact}</h3>
+        <ul class="space-y-3 text-[15px]">
+          <li><a href={company.phoneHref} class="inline-flex items-center gap-3 hover:text-white"><Phone className="size-4 text-brass" />{company.phone}</a></li>
+          <li><a href={company.whatsappHref} target="_blank" rel="noopener" class="inline-flex items-center gap-3 hover:text-white"><MessageCircle className="size-4 text-brass" />WhatsApp {company.whatsapp}</a></li>
+          <li><a href={`mailto:${company.email}`} class="inline-flex items-center gap-3 hover:text-white"><Mail className="size-4 text-brass" />{company.email}</a></li>
+        </ul>
+        <div class="mt-6 flex gap-2">
+          <a href={company.social.instagram} target="_blank" rel="noopener" aria-label="Instagram" class="inline-flex size-10 items-center justify-center rounded-full border border-white/15 hover:border-white"><InstagramIcon size={16} /></a>
+          <a href={company.social.facebook} target="_blank" rel="noopener" aria-label="Facebook" class="inline-flex size-10 items-center justify-center rounded-full border border-white/15 hover:border-white"><FacebookIcon size={16} /></a>
+          <a href={company.social.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" class="inline-flex size-10 items-center justify-center rounded-full border border-white/15 hover:border-white"><LinkedinIcon size={16} /></a>
+          <a href={company.social.youtube} target="_blank" rel="noopener" aria-label="YouTube" class="inline-flex size-10 items-center justify-center rounded-full border border-white/15 hover:border-white"><YoutubeIcon size={17} /></a>
+        </div>
+        <div class="mt-6"><LangSwitcher lang={lang} path={path} tone="light" /></div>
+      </div>
+    </div>
+    <div id="footer-bottom" class="mt-14 flex flex-col gap-2 border-t border-white/10 pt-6 text-[13px] text-white/50 md:flex-row md:items-center md:justify-between">
+      <span>© {year} {company.name}. {t.footer.rights}{company.vat && ` · ${t.footer.vat} ${company.vat}`}</span>
+      <span class="tracking-[0.25em] max-md:hidden">YOUR VISION · OUR EXPERTISE</span>
+      <span>Designed by <a href="https://bossmedia.be/" target="_blank" rel="noopener" class="font-semibold text-white/75 underline-offset-4 transition hover:text-white hover:underline">Boss Media</a></span>
+    </div>
+  </div>
+</footer>

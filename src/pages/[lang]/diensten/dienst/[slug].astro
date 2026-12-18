@@ -1,0 +1,8 @@
+---
+import View from "@/views/Service.astro";
+import { getDienstenContent } from "@/data";
+import type { Lang } from "@/i18n/config";
+export const getStaticPaths = () =>
+  (["fr", "en"] as const).flatMap((lang) => getDienstenContent(lang).services.map((x) => ({ params: { lang, slug: x.slug } })));
+---
+<View lang={Astro.params.lang as Lang} slug={Astro.params.slug!} />

@@ -1,0 +1,54 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/PageHero.astro";
+import AiDesigner from "@/components/islands/tools/AiDesigner";
+import CostCalculator from "@/components/islands/tools/CostCalculator";
+import CompareTool from "@/components/islands/tools/CompareTool";
+import RenovationCheck from "@/components/islands/tools/RenovationCheck";
+import MaterialStudio from "@/components/islands/tools/MaterialStudio";
+import EnergyTool from "@/components/islands/tools/EnergyTool";
+import ValueTimeline from "@/components/islands/tools/ValueTimeline";
+import ProjectPlanner from "@/components/islands/tools/ProjectPlanner";
+import AdvisorChat from "@/components/islands/AdvisorChat";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { toolBySlug, liveTools } from "@/data/tools";
+import ToolShowcase from "@/components/ToolShowcase.astro";
+import { getDienstenContent } from "@/data";
+import { beforeAfterPairs } from "@/data/projects";
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useUI(lang);
+const tool = toolBySlug(slug)!;
+const L = (p: string) => localizePath(p, lang);
+const { projectsUi } = getDienstenContent(lang);
+const pairs = beforeAfterPairs(projectsUi.labels);
+const nextTools = liveTools.filter((x) => x.slug !== slug);
+import { toolHero } from "@/data/heroes";
+---
+<Base lang={lang} path={`/tools/${slug}`} title={`${tool.title[lang]} — ARLY Construct`} description={tool.short[lang]} hideChat={slug === "renovatiecoach"}>
+  <PageHero image={toolHero[slug]} dark eyebrow={`${t.tools.eyebrow} · ${String(tool.number).padStart(2, "0")}`} title={tool.title[lang]} text={tool.intro[lang]} crumbs={[{ label: t.common.home, href: L("/") }, { label: t.toolsPage.title, href: L("/tools") }, { label: tool.title[lang] }]} />
+  <section class="wrap py-12 lg:py-16">
+    {slug === "ontwerpstudio" && <AiDesigner client:load lang={lang} />}
+    {slug === "kostencalculator" && <CostCalculator client:load lang={lang} />}
+    {slug === "voor-na" && <CompareTool client:load lang={lang} pairs={pairs} />}
+    {slug === "renovatiecheck" && <RenovationCheck client:load lang={lang} />}
+    {slug === "keuken-badkamer-studio" && <MaterialStudio client:load lang={lang} mode="studio" />}
+    {slug === "kleur-materiaal" && <MaterialStudio client:load lang={lang} mode="colour" />}
+    {slug === "energie-premies" && <EnergyTool client:load lang={lang} />}
+    {slug === "woningwaarde-planning" && <ValueTimeline client:load lang={lang} />}
+    {slug === "mijn-project" && <ProjectPlanner client:load lang={lang} />}
+    {slug === "renovatiecoach" && <div class="mx-auto max-w-3xl"><AdvisorChat client:load lang={lang} t={t.chat} variant="page" /></div>}
+    <p class="mt-8 text-center text-[13.5px] text-muted">{t.toolsPage.disclaimer}</p>
+  </section>
+  {nextTools.length > 0 && (
+    <section class="border-t border-line bg-paper py-16">
+      <div class="wrap">
+        <h2 class="mb-8 text-[30px]">{t.tools.also}</h2>
+        <div class="max-w-2xl">
+          {nextTools.map((x) => <ToolShowcase tool={x} lang={lang} open={t.tools.open} tone="light" />)}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

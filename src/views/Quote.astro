@@ -1,0 +1,43 @@
+---
+import { Phone, MessageCircle, Check, Mail } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import QuoteWizard from "@/components/islands/QuoteWizard";
+import { type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { getDienstenContent } from "@/data";
+import { company } from "@/data/company";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useUI(lang);
+const { categories } = getDienstenContent(lang);
+import { pageHero } from "@/data/heroes";
+---
+<Base lang={lang} path="/offerte" title={t.quote.metaTitle} description={t.quote.metaDescription}>
+  <section class="relative overflow-hidden bg-ink pb-40 pt-14 text-white sm:pt-20">
+    <img src={pageHero.quote.src} alt="" class="absolute inset-0 h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async" />
+    <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/35 max-md:bg-gradient-to-b max-md:from-ink/90 max-md:to-ink/70" aria-hidden="true"></div>
+    <div class="wrap relative">
+      <span class="eyebrow !text-oak">{t.quote.eyebrow}</span>
+      <h1 class="mt-4 max-w-3xl text-[40px] leading-[1.05] sm:text-[58px]">{t.quote.title}</h1>
+      <p class="mt-5 max-w-xl text-[17px] text-white/70">{t.quote.text}</p>
+    </div>
+  </section>
+  <div class="wrap relative -mt-28 grid gap-8 pb-20 lg:grid-cols-[1fr_330px]">
+    <div class="rounded-[1.75rem] bg-paper p-6 shadow-[var(--shadow-lift)] sm:p-10">
+      <QuoteWizard client:load lang={lang} t={t.quote} tf={t.form} works={categories.map((c) => c.title)} />
+    </div>
+    <aside class="space-y-4 lg:pt-6">
+      <div class="card p-6">
+        <ul class="space-y-3 text-[15px]">
+          {[t.quote.side1, t.quote.side2, t.quote.side3].map((x) => <li class="flex gap-3"><span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brass-soft"><Check className="size-3.5 text-brass" /></span>{x}</li>)}
+        </ul>
+      </div>
+      <div class="card p-6">
+        <p class="font-display text-[20px]">{t.quote.sideCall}</p>
+        <a href={company.phoneHref} class="mt-4 flex items-center gap-3 text-[18px] font-semibold"><Phone className="size-5 text-brass" />{company.phone}</a>
+        <a href={company.whatsappHref} target="_blank" rel="noopener" class="mt-3 flex items-center gap-3 text-[15px]"><MessageCircle className="size-5 text-[#25a35a]" />WhatsApp {company.whatsapp}</a>
+        <a href={`mailto:${company.email}`} class="mt-3 flex items-center gap-3 text-[15px]"><Mail className="size-5 text-brass" />{company.email}</a>
+      </div>
+    </aside>
+  </div>
+</Base>

@@ -1,0 +1,20 @@
+---
+import { ArrowRight } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import { localizePath } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+const lang = "nl" as const;
+const t = useUI(lang);
+const links = [["/diensten", t.nav.services], ["/projects", t.nav.projects], ["/tools", t.nav.tools], ["/contact", t.nav.contact]] as const;
+---
+<Base lang={lang} path="/404" title={`${t.notFound.title} — ARLY Construct`} description={t.notFound.text} noindex>
+  <section class="wrap flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
+    <p class="font-display text-[120px] leading-none text-brass/30">404</p>
+    <h1 class="mt-4 text-[42px]">{t.notFound.title}</h1>
+    <p class="lead mt-3 max-w-md">{t.notFound.text}</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-2">
+      {links.map(([href, label]) => <a href={localizePath(href, lang)} class="btn-ghost !py-2.5">{label}</a>)}
+    </div>
+    <a href="/" class="btn-brass mt-6">{t.notFound.home}<ArrowRight className="size-4" /></a>
+  </section>
+</Base>

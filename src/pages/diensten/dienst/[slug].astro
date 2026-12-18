@@ -1,0 +1,6 @@
+---
+import View from "@/views/Service.astro";
+import { getDienstenContent } from "@/data";
+export const getStaticPaths = () => getDienstenContent("nl").services.map((x) => ({ params: { slug: x.slug } }));
+---
+<View lang="nl" slug={Astro.params.slug!} />

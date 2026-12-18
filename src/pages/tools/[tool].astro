@@ -1,0 +1,6 @@
+---
+import View from "@/views/Tool.astro";
+import { liveTools } from "@/data/tools";
+export const getStaticPaths = () => liveTools.map((t) => ({ params: { tool: t.slug } }));
+---
+<View lang="nl" slug={Astro.params.tool!} />

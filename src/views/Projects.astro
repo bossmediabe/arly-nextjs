@@ -1,0 +1,60 @@
+---
+import { Clock, Quote } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/PageHero.astro";
+import BeforeAfter from "@/components/islands/BeforeAfter";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { getDienstenContent, getHomeContent } from "@/data";
+import { beforeAfterPairs, pairRows, galleryImages } from "@/data/projects";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useUI(lang);
+const home = getHomeContent(lang);
+const { projectsUi: ui, dienstenUi } = getDienstenContent(lang);
+const L = (p: string) => localizePath(p, lang);
+const pairs = beforeAfterPairs(ui.labels);
+import { pageHero } from "@/data/heroes";
+---
+<Base lang={lang} path="/projects" title={`${ui.title} — ARLY Construct`} description={ui.intro}>
+  <PageHero image={pageHero.projects} eyebrow={ui.badge} title={ui.heading} text={ui.intro} crumbs={[{ label: dienstenUi.home, href: L("/") }, { label: ui.crumb }]} />
+  <section class="wrap py-16 lg:py-20">
+      <div class="mt-12 space-y-8">
+        {pairRows(pairs).map((row) => (
+          <div class="flex flex-col gap-6 sm:flex-row">
+            {row.map((p) => (
+              <figure data-reveal class="min-w-0 sm:[flex:var(--grow)_1_0%]" style={`--grow: ${p.ratio}`}>
+                <BeforeAfter client:visible before={p.before} after={p.after} ratio={p.ratio} beforeLabel={ui.before} afterLabel={ui.after} alt={p.label} />
+                <figcaption class="mt-3 font-display text-[20px]">{p.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </div>
+  </section>
+  <section class="bg-paper py-16 lg:py-24">
+    <div class="wrap space-y-16">
+      {home.ourWork.projects.map((p, i) => (
+        <article class:list={["grid items-center gap-10 lg:grid-cols-2", i % 2 && "lg:[&>*:first-child]:order-2"]} data-reveal>
+          <img src={p.image} alt={p.title} loading="lazy" class="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover" />
+          <div>
+            <span class="eyebrow">{p.category}</span>
+            <h2 class="mt-4 text-[34px] leading-tight">{p.title}</h2>
+            <p class="mt-2 inline-flex items-center gap-2 text-[14px] text-muted"><Clock className="size-4" />{t.projects.duration}: {p.duration}</p>
+            <p class="mt-5 text-[16.5px] leading-relaxed text-ink/80">{p.description}</p>
+            <blockquote class="mt-6 border-l-2 border-brass pl-5 text-[15.5px] italic leading-relaxed text-muted">
+              <Quote className="mb-2 size-5 text-brass" />{p.testimonial}
+              <footer class="mt-2 not-italic font-semibold text-ink">— {p.author}</footer>
+            </blockquote>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="wrap py-16">
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-5">
+      {galleryImages.map((src) => <img src={src} alt="" loading="lazy" class="aspect-square w-full rounded-2xl object-cover" />)}
+    </div>
+    <div class="mt-12 flex justify-center"><a href={L("/offerte")} class="btn-brass">{t.nav.quote}</a></div>
+  </section>
+</Base>

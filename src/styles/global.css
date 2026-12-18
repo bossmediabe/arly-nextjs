@@ -1,0 +1,271 @@
+@import "tailwindcss";
+@import "@fontsource/marcellus/400.css";
+@import "@fontsource-variable/figtree/index.css";
+
+/* ARLY Construct v4 — "warm atelier": anthracite + silver from the logo, graphite and logo silver. The "brass" token names are kept for history; they now hold graphite (light) / silver (dark). */
+@theme {
+  --font-display: "Marcellus", "Georgia", serif;
+  --font-sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-ink: #0c1529;
+  --color-ink-2: #131e37;
+  --color-ink-3: #1d2b4a;
+  --color-stone: #f4f0ee;
+  --color-paper: #fbf9f8;
+  --color-sand: #ece5e1;
+  --color-line: #e2d9d4;
+  --color-muted: #6b6366;
+  --color-silver: #c6cbd2;
+  --color-brass: #7b1f2e;
+  --color-brass-dark: #5c1622;
+  --color-brass-soft: #f4e4e1;
+  --color-oak: #e2b9ad;
+  --color-wine: #7b1f2e;
+  --color-blush: #e2b9ad;
+  --color-ok: #3f7d5a;
+  --color-warn: #b8612e;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(12 21 41 / 0.05), 0 12px 32px -12px rgb(12 21 41 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(12 21 41 / 0.06), 0 28px 60px -20px rgb(12 21 41 / 0.35);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-stone font-sans text-ink antialiased;
+    font-feature-settings: "ss01";
+  }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  ::selection { background: var(--color-brass); color: white; }
+  :focus-visible { outline: 2px solid var(--color-brass); outline-offset: 3px; border-radius: 4px; }
+  [id] { scroll-margin-top: 110px; }
+}
+
+/* Accent tokens flip inside dark surfaces and back inside light ones. */
+.bg-ink, .bg-ink-2, .bg-ink-3, .on-dark {
+  --color-brass: #e2b9ad;
+  --color-brass-dark: #f3d5cc;
+  --color-brass-soft: rgb(255 255 255 / 0.08);
+}
+.bg-paper, .bg-stone, .bg-white, .card, .on-light {
+  --color-brass: #7b1f2e;
+  --color-brass-dark: #5c1622;
+  --color-brass-soft: #f4e4e1;
+}
+
+/* Blush fills on dark surfaces need dark foreground. */
+:is(.bg-ink, .bg-ink-2, .bg-ink-3, .on-dark) :is(.bg-brass, .bg-brass\/90) { color: #0c1529; }
+:is(.bg-paper, .bg-stone, .bg-white, .card, .on-light) :is(.bg-brass, .bg-brass\/90) { color: #fff; }
+
+:root { --ease-premium: cubic-bezier(0.22, 1, 0.36, 1); --dur: 0.45s; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8; }
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-brass;
+  }
+  .eyebrow::before { content: ""; @apply h-px w-8 bg-current; }
+  .h-section { @apply text-[34px] leading-[1.08] sm:text-[46px] lg:text-[54px]; }
+  .lead { @apply text-[17px] leading-[1.7] text-muted sm:text-[18px]; }
+
+  .btn, .btn-brass, .btn-ink, .btn-ghost, .btn-ghost-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold
+      disabled:cursor-not-allowed disabled:opacity-60;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: translate var(--dur) var(--ease-premium), box-shadow var(--dur) var(--ease-premium),
+      background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, scale 0.2s ease;
+  }
+  /* Shared motion: gentle lift, press-down, trailing icon glides forward. */
+  :is(.btn, .btn-brass, .btn-ink, .btn-ghost, .btn-ghost-light):not(:disabled):hover { translate: 0 -2px; }
+  :is(.btn, .btn-brass, .btn-ink, .btn-ghost, .btn-ghost-light):not(:disabled):active { translate: 0 0; scale: 0.98; }
+  :is(.btn, .btn-brass, .btn-ink, .btn-ghost, .btn-ghost-light) > svg { transition: translate var(--dur) var(--ease-premium); }
+  :is(.btn, .btn-brass, .btn-ink, .btn-ghost, .btn-ghost-light):not(:disabled):hover > svg:last-child:not(:first-child) { translate: 4px 0; }
+  /* Solid buttons: a slow light sweep across the surface. */
+  :is(.btn-brass, .btn-ink)::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.2) 50%, transparent 70%);
+    translate: -110% 0; transition: translate 0.9s var(--ease-premium);
+  }
+  :is(.btn-brass, .btn-ink):not(:disabled):hover::after { translate: 110% 0; }
+  /* Outline buttons: the fill draws in from the left. */
+  :is(.btn-ghost, .btn-ghost-light)::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+    scale: 0 1; transform-origin: left; transition: scale var(--dur) var(--ease-premium);
+  }
+  .btn-ghost::before { background: var(--color-ink); }
+  .btn-ghost-light::before { background: #fff; }
+  :is(.btn-ghost, .btn-ghost-light):not(:disabled):hover::before { scale: 1 1; }
+  .btn-ghost:not(:disabled):hover { color: #fff; border-color: var(--color-ink); box-shadow: 0 14px 28px -14px rgb(12 21 41 / 0.55); }
+  .btn-ghost-light:not(:disabled):hover { color: var(--color-ink); border-color: #fff; }
+  /* Primary CTA: deep bordeaux with a soft sheen. */
+  .btn-brass {
+    color: #fff;
+    background: linear-gradient(180deg, #93293b 0%, #681a28 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 0 1px rgb(92 22 34 / 0.9), 0 12px 26px -12px rgb(104 26 40 / 0.75);
+  }
+  .btn-brass:not(:disabled):hover {
+    background: linear-gradient(180deg, #a33044 0%, #741d2c 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 0 0 1px rgb(92 22 34 / 0.9), 0 20px 36px -14px rgb(104 26 40 / 0.8);
+  }
+  :is(.bg-ink, .bg-ink-2, .bg-ink-3, .on-dark) .btn-brass { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(226 185 173 / 0.25), 0 12px 26px -12px rgb(0 0 0 / 0.6); }
+  .btn-ink { @apply bg-ink text-white; }
+  .btn-ink:not(:disabled):hover { background: var(--color-ink-3); box-shadow: 0 16px 30px -14px rgb(12 21 41 / 0.7); }
+  .btn-ghost { @apply border border-line bg-white/70 text-ink; }
+  .btn-ghost-light { @apply border border-white/30 text-white; }
+
+  .card { @apply rounded-[var(--radius-card)] border border-line bg-paper; }
+
+  .field-label { @apply mb-1.5 block text-[13px] font-semibold text-ink; }
+  .field {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] text-ink outline-none transition
+      placeholder:text-muted/70 focus:border-brass focus:ring-4 focus:ring-brass/15;
+  }
+  .chip {
+    @apply inline-flex cursor-pointer select-none items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[14px] transition
+      hover:border-ink;
+  }
+  .chip[aria-pressed="true"], .chip:has(input:checked) { @apply border-ink bg-ink text-white; }
+  .prose-arly p { @apply mb-4 text-[17px] leading-[1.75] text-ink/85; }
+  .prose-arly strong { @apply font-semibold text-ink; }
+}
+
+/* Reveal-on-scroll, progressively enhanced by a tiny script in the layout. */
+.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Fine blueprint grid used on dark sections. */
+.bg-blueprint {
+  background-image:
+    linear-gradient(rgb(198 203 210 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(198 203 210 / 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media print {
+  .no-print, header, footer, [data-floating] { display: none !important; }
+  body { background: white; }
+}
+
+/* Service category cards (home): lift, accent line, the hovered card comes forward. */
+.svc-card {
+  position: relative; display: flex; height: 100%; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-paper);
+  transition: translate 0.6s var(--ease-premium), box-shadow 0.6s var(--ease-premium), border-color 0.4s ease,
+    background-color 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+}
+.svc-card::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+  background: linear-gradient(90deg, #5c1622, #9b3446 55%, #e2b9ad);
+  scale: 0 1; transform-origin: left; transition: scale 0.7s var(--ease-premium);
+}
+.svc-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(420px circle at 100% 0%, rgb(226 185 173 / 0.32), transparent 60%);
+  transition: opacity 0.6s ease;
+}
+.svc-card > * { position: relative; z-index: 1; }
+.svc-num { transition: color 0.4s ease, letter-spacing 0.6s var(--ease-premium); }
+.svc-title { transition: translate 0.6s var(--ease-premium); }
+.svc-dot { transition: width 0.5s var(--ease-premium), background-color 0.4s ease; }
+.svc-more {
+  display: inline-flex; align-items: center; gap: 0.5rem; align-self: flex-start; border-radius: 999px;
+  border: 1px solid var(--color-line); padding: 0.55rem 1.1rem; font-size: 14px; font-weight: 600; color: var(--color-ink);
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, padding 0.5s var(--ease-premium);
+}
+.svc-more svg { transition: translate 0.5s var(--ease-premium); }
+@media (hover: hover) {
+  .svc-card:hover {
+    translate: 0 -8px; background: #fff; border-color: rgb(12 21 41 / 0.14);
+    box-shadow: 0 2px 4px rgb(12 21 41 / 0.04), 0 34px 60px -24px rgb(12 21 41 / 0.38);
+  }
+  .svc-card:hover::before { scale: 1 1; }
+  .svc-card:hover::after { opacity: 1; }
+  .svc-card:hover .svc-num { color: var(--color-wine); letter-spacing: 0.12em; }
+  .svc-card:hover .svc-title { translate: 4px 0; }
+  .svc-card:hover .svc-dot { width: 12px; background: var(--color-wine); }
+  .svc-card:hover .svc-more { background: var(--color-wine); border-color: var(--color-wine); color: #fff; padding-right: 1.4rem; }
+  .svc-card:hover .svc-more svg { translate: 4px 0; }
+  .svc-grid:has(.svc-card:hover) .svc-card:not(:hover) { opacity: 0.62; filter: saturate(0.6); }
+}
+
+.hero-video { aspect-ratio: 16 / 9; mask-image: linear-gradient(90deg, #000 0%, #000 78%, transparent 100%); }
+/* Phones: the hero is tall (text + quote form), so the film covers the first screen only and fades into the navy below it. */
+@media (max-width: 767px) {
+  .hero-video {
+    inset: 0 0 auto 0; width: 100%; min-width: 0; height: 88svh; aspect-ratio: auto;
+    object-position: 60% center;
+    mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  }
+  .video-on .hero-overlay {
+    background-image: linear-gradient(180deg, rgb(12 21 41 / 0.55) 0%, rgb(12 21 41 / 0.6) 50%, rgb(12 21 41 / 0.85) 85%, rgb(12 21 41 / 0.95) 100%);
+  }
+}
+/* While the film plays, a lighter veil lets it show under the text; darker towards the form. */
+.hero-overlay { transition: opacity 1.4s ease; }
+.video-on .hero-overlay {
+  background-image: linear-gradient(90deg, rgb(12 21 41 / 0.72) 0%, rgb(12 21 41 / 0.5) 45%, rgb(12 21 41 / 0.62) 72%, rgb(12 21 41 / 0.85) 100%);
+}
+.video-on .hero-copy { text-shadow: 0 2px 18px rgb(12 21 41 / 0.55); }
+
+.float-in { animation: float-in 0.5s var(--ease-premium) both; }
+@keyframes float-in { from { opacity: 0; translate: 0 12px; } }
+
+/* Testimonials: endless, slow marquee with soft edges; pauses on hover/focus. */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-track { display: flex; width: max-content; gap: 1.25rem; padding-block: 0.75rem; animation: marquee 70s linear infinite; }
+.marquee-track > * { margin: 0; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { translate: calc(-50% - 0.625rem) 0; } }
+.testi { transition: translate var(--dur) var(--ease-premium), box-shadow var(--dur) var(--ease-premium); }
+@media (hover: hover) { .testi:hover { translate: 0 -6px; box-shadow: var(--shadow-lift); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; mask-image: none; }
+  .marquee-track { animation: none; padding-inline: 1.25rem; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .svc-card:hover, :is(.btn, .btn-brass, .btn-ink, .btn-ghost, .btn-ghost-light):hover { translate: none !important; }
+}
+
+/* Tool showcase cards: the budget bar grows on hover. */
+/* Second tool card: deep bordeaux with a champagne edge, so the two tools read as separate. */
+.tool-show-wine {
+  border-color: rgb(226 185 173 / 0.28);
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgb(226 185 173 / 0.16), transparent 60%),
+    linear-gradient(165deg, #5e1a2a 0%, #3d1020 50%, #250a15 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 40px 80px -40px rgb(0 0 0 / 0.7);
+}
+.tool-show-wine:hover { border-color: rgb(226 185 173 / 0.5); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 40px 80px -36px rgb(123 31 46 / 0.65); }
+.tool-show-wine-stage { background: linear-gradient(180deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.12)); border-bottom: 1px solid rgb(226 185 173 / 0.18); }
+.btn-champagne {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #f6dfd8 0%, #e2b9ad 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 12px 26px -12px rgb(0 0 0 / 0.6);
+}
+.tool-show-wine:hover .btn-champagne { background: linear-gradient(180deg, #fbe9e3 0%, #ebc6bb 100%); }
+.tool-show-bar { width: 58%; transition: width 1s var(--ease-premium); }
+.tool-show:hover .tool-show-bar { width: 78%; }
+@media (prefers-reduced-motion: reduce) {
+  .tool-show-bar { transition: none; }
+}
+
+/* Slanted photo strips (projects hero): each strip fades and slides in, one after the other. */
+.hero-strip { animation: strip-in 1.1s var(--ease-premium) both; }
+@keyframes strip-in { from { opacity: 0; transform: translateY(18px) skewX(-14deg); } to { opacity: 1; transform: translateY(0) skewX(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .hero-strip { animation: none; } }

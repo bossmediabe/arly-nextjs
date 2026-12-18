@@ -1,0 +1,9 @@
+---
+interface Props { eyebrow?: string; title: string; text?: string; center?: boolean; tone?: "light" | "dark"; as?: "h1" | "h2" }
+const { eyebrow, title, text, center = false, tone = "light", as: Tag = "h2" } = Astro.props;
+---
+<div class:list={["max-w-2xl", center && "mx-auto text-center"]} data-reveal>
+  {eyebrow && <span class:list={["eyebrow", tone === "dark" && "!text-oak"]}>{eyebrow}</span>}
+  <Tag class:list={["h-section mt-5", tone === "dark" && "text-white"]}>{title}</Tag>
+  {text && <p class:list={["mt-5", tone === "dark" ? "text-[17px] leading-relaxed text-white/70" : "lead"]}>{text}</p>}
+</div>

@@ -1,0 +1,11 @@
+---
+import { PenTool, Calculator, Columns2, ClipboardCheck, ChefHat, Palette, Leaf, TrendingUp, FolderKanban, MessageCircle } from "lucide-react";
+interface Props { name: string; class?: string }
+const { name, class: cls = "size-5" } = Astro.props;
+const map: Record<string, any> = {
+  "pen-tool": PenTool, calculator: Calculator, "columns-2": Columns2, "clipboard-check": ClipboardCheck, "chef-hat": ChefHat,
+  palette: Palette, leaf: Leaf, "trending-up": TrendingUp, "folder-kanban": FolderKanban, "message-circle": MessageCircle,
+};
+const Icon = map[name] ?? PenTool;
+---
+<Icon className={cls} aria-hidden="true" />

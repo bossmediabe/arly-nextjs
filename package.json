@@ -1,32 +1,38 @@
 {
-  "name": "arly-nextjs",
+  "name": "arly-construct-v4",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "^2.9.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.86.0",
-    "next": "16.4.6",
-    "next-intl": "^4.16.2",
-    "nodemailer": "^10.6.2",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@astrojs/node": "^11.1.15",
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/vercel": "^12.0.0",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "lucide-react": "^1.89.0",
+    "nodemailer": "^10.6.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
   }
 }

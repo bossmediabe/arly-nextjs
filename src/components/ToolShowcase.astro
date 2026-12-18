@@ -1,0 +1,72 @@
+---
+/** Large showcase card for a live tool, with a small visual preview of what the tool does. */
+import { ArrowRight, Check } from "lucide-react";
+import ToolIcon from "./ToolIcon.astro";
+import { localizePath, type Lang } from "@/i18n/config";
+import type { ToolMeta } from "@/data/tools";
+/** wide: full-width card, preview and text side by side from lg up; flip puts the preview on the right. */
+interface Props { tool: ToolMeta; lang: Lang; open: string; tone?: "dark" | "light" | "wine"; wide?: boolean; flip?: boolean }
+const { tool, lang, open, tone = "dark", wide = false, flip = false } = Astro.props;
+const href = localizePath(`/tools/${tool.slug}`, lang);
+const wine = tone === "wine";
+const dark = tone === "dark" || wine;
+const V = {
+  nl: { before: "Voor", concept: "Ontwerpconcept", budget: "Indicatief budget", example: "Voorbeeld", works: ["Badkamer", "Keuken", "Vloeren"], levels: ["Basis", "Comfort", "Premium"], free: "Gratis" },
+  fr: { before: "Avant", concept: "Concept design", budget: "Budget indicatif", example: "Exemple", works: ["Salle de bain", "Cuisine", "Sols"], levels: ["Base", "Confort", "Premium"], free: "Gratuit" },
+  en: { before: "Before", concept: "Design concept", budget: "Indicative budget", example: "Example", works: ["Bathroom", "Kitchen", "Floors"], levels: ["Basic", "Comfort", "Premium"], free: "Free" },
+}[lang];
+---
+<a href={href} class:list={["tool-show group relative flex flex-col overflow-hidden", wide && "lg:grid lg:grid-cols-2 lg:items-stretch", wide && flip && "lg:[&>*:first-child]:order-2", " rounded-[28px] border transition duration-[var(--dur)] ease-[var(--ease-premium)] hover:-translate-y-1.5", wine ? "tool-show-wine on-dark" : dark ? "border-white/10 bg-white/[0.035] hover:border-white/25 hover:bg-white/[0.06]" : "on-light border-line bg-white hover:shadow-[0_30px_60px_-30px_rgb(12_21_41/0.35)]"]} data-reveal>
+  {tool.slug === "ontwerpstudio" ? (
+    <div class:list={["grid gap-0.5 bg-white", wide && "lg:content-center"]}>
+      <div class="relative aspect-[1586/992] overflow-hidden">
+        <img src="/images/tools/salon-voor.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover" />
+        <span class="absolute left-4 top-4 rounded-full bg-ink/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">{V.before}</span>
+      </div>
+      <div class="relative aspect-[1586/992] overflow-hidden">
+        <img src="/images/tools/salon-na.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover" />
+        <span class="absolute left-4 top-4 rounded-full bg-[#7b1f2e] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">{V.concept}</span>
+      </div>
+    </div>
+  ) : (
+  <div class:list={["relative aspect-[16/10] overflow-hidden", wide && "lg:aspect-auto lg:min-h-[420px]"]}>
+      <div class:list={["absolute inset-0", wine ? "tool-show-wine-stage" : "bg-ink-2"]}>
+        <div class="bg-blueprint absolute inset-0 opacity-60" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_20%,rgb(226_185_173/0.18),transparent)]"></div>
+        <div class="absolute inset-x-[9%] top-1/2 -translate-y-1/2 rounded-2xl border border-white/12 bg-white/[0.06] p-5 text-white shadow-[0_24px_50px_-20px_rgb(0_0_0/0.6)] backdrop-blur transition duration-[var(--dur)] ease-[var(--ease-premium)] group-hover:-translate-y-[54%] sm:p-6">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em]">
+            <span class="text-[#e2b9ad]">{V.budget}</span>
+            <span class="rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-white/55">{V.example}</span>
+          </div>
+          <p class="mt-2 whitespace-nowrap font-display text-[clamp(22px,2.6vw,32px)] leading-none">€ 21.000 <span class="text-white/40">–</span> € 37.200</p>
+          <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div class="tool-show-bar h-full rounded-full bg-gradient-to-r from-[#9b3446] to-[#e2b9ad]"></div></div>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {V.works.map((w) => <span class="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] text-white/80">{w}</span>)}
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-1 rounded-full bg-white/[0.06] p-1 text-center text-[11px] font-semibold">
+            {V.levels.map((l, i) => <span class:list={["rounded-full py-1", i === 1 ? "bg-white text-ink" : "text-white/55"]}>{l}</span>)}
+          </div>
+        </div>
+      </div>
+  </div>
+  )}
+  <div class:list={["flex flex-1 flex-col p-7 sm:p-9", wide && "lg:justify-center lg:p-12 xl:p-14"]}>
+    <div class="flex items-center gap-3">
+      <span class:list={["inline-flex size-11 items-center justify-center rounded-2xl", wine ? "bg-[#e2b9ad]/15 text-[#f3d5cc] ring-1 ring-[#e2b9ad]/30" : dark ? "bg-white/10 text-[#e2b9ad]" : "bg-ink text-[#e2b9ad]"]}><ToolIcon name={tool.icon} class="size-5" /></span>
+      <span class:list={["font-display text-[15px]", wine ? "text-[#e2b9ad]" : dark ? "text-white/45" : "text-brass"]}>{String(tool.number).padStart(2, "0")}</span>
+      <span class:list={["ml-auto rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]", wine ? "border-[#e2b9ad]/35 text-[#f3d5cc]" : dark ? "border-white/15 text-white/60" : "border-line text-muted"]}>{V.free}</span>
+    </div>
+    <h3 class:list={["mt-6 text-[28px] leading-tight sm:text-[32px]", dark ? "text-white" : "text-ink"]}>{tool.title[lang]}</h3>
+    <p class:list={["mt-3 text-[15.5px] leading-relaxed", dark ? "text-white/65" : "text-muted"]}>{tool.short[lang]}</p>
+    {tool.points && (
+      <ul class="mt-6 space-y-2.5">
+        {tool.points[lang].map((p) => (
+          <li class:list={["flex items-start gap-3 text-[14.5px]", dark ? "text-white/80" : "text-ink/80"]}>
+            <span class:list={["mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full", dark ? "bg-[#e2b9ad]/15 text-[#e2b9ad]" : "bg-brass-soft text-brass"]}><Check className="size-3" /></span>{p}
+          </li>
+        ))}
+      </ul>
+    )}
+    <span class:list={[wine ? "btn btn-champagne" : "btn-brass", "mt-8 self-start"]}>{open}<ArrowRight className="size-4" /></span>
+  </div>
+</a>

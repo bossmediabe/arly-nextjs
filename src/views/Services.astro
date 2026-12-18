@@ -1,0 +1,46 @@
+---
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/PageHero.astro";
+import QuoteAside from "@/components/QuoteAside.astro";
+import { localizePath, type Lang } from "@/i18n/config";
+
+import { getDienstenContent } from "@/data";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { categories, services, dienstenUi: ui } = getDienstenContent(lang);
+const L = (p: string) => localizePath(p, lang);
+import { pageHero } from "@/data/heroes";
+---
+<Base lang={lang} path="/diensten" title={`${ui.pageTitle} — ARLY Construct`} description={ui.pageIntro}>
+  <PageHero image={pageHero.services} title={ui.pageTitle} text={ui.pageIntro} crumbs={[{ label: ui.home, href: L("/") }, { label: ui.servicesCrumb }]} />
+  <div class="wrap grid gap-12 py-16 lg:grid-cols-[1fr_340px] lg:py-20">
+    <div class="space-y-6">
+      {categories.map((c) => {
+        const items = services.filter((s) => s.categorySlug === c.slug);
+        return (
+          <section class="card overflow-hidden" id={c.slug} data-reveal>
+            <div class="flex flex-col gap-4 border-b border-line p-7 sm:flex-row sm:items-start sm:justify-between sm:p-8">
+              <div>
+                <span class="font-display text-[15px] text-brass">{String(c.number).padStart(2, "0")}</span>
+                <h2 class="mt-2 text-[28px] leading-tight">{c.title}</h2>
+                <p class="mt-2 max-w-xl text-[15.5px] text-muted">{c.intro}</p>
+              </div>
+              <a href={L(`/diensten/categorie/${c.slug}`)} class="btn-ghost shrink-0 !py-2.5 text-[14px]">{ui.viewCategory}<ArrowRight className="size-4" /></a>
+            </div>
+            <ul class="grid sm:grid-cols-2">
+              {items.map((s) => (
+                <li class="border-b border-line sm:odd:border-r">
+                  <a href={L(`/diensten/dienst/${s.slug}`)} class="group flex items-center justify-between gap-4 px-7 py-4 text-[15.5px] font-medium transition hover:bg-white sm:px-8">
+                    {s.title}<ArrowUpRight className="size-4 shrink-0 text-muted transition group-hover:text-brass" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+    <div><QuoteAside lang={lang} /></div>
+  </div>
+</Base>

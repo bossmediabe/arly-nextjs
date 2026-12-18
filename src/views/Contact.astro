@@ -1,0 +1,54 @@
+---
+import { Phone, MessageCircle, Mail, MapPin, ArrowRight } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/PageHero.astro";
+import ContactForm from "@/components/islands/ContactForm";
+import { InstagramIcon, FacebookIcon, LinkedinIcon, YoutubeIcon } from "@/components/icons/SocialIcons";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { getHomeContent } from "@/data";
+import { company } from "@/data/company";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useUI(lang);
+const home = getHomeContent(lang);
+const L = (p: string) => localizePath(p, lang);
+const cards = [
+  { icon: Phone, label: home.contact.phoneLabel, value: company.phone, href: company.phoneHref },
+  { icon: MessageCircle, label: "WhatsApp", value: company.whatsapp, href: company.whatsappHref },
+  { icon: Mail, label: home.contact.emailLabel, value: company.email, href: `mailto:${company.email}` },
+];
+import { pageHero } from "@/data/heroes";
+---
+<Base lang={lang} path="/contact" title={t.contactPage.metaTitle} description={t.contactPage.metaDescription}>
+  <PageHero image={pageHero.contact} title={home.contact.title} text={home.contact.description} crumbs={[{ label: t.common.home, href: L("/") }, { label: t.contactPage.title }]} />
+  <div class="wrap grid gap-10 py-16 lg:grid-cols-[1fr_1.3fr] lg:py-20">
+    <div class="space-y-4">
+      {cards.map((c) => (
+        <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener" class="card flex items-center gap-5 p-6 transition hover:border-ink">
+          <span class="inline-flex size-14 items-center justify-center rounded-2xl bg-ink text-oak"><c.icon className="size-6" /></span>
+          <span><span class="block text-[13px] text-muted">{c.label}</span><span class="text-[20px] font-semibold">{c.value}</span></span>
+        </a>
+      ))}
+      <div class="card flex items-start gap-5 p-6">
+        <span class="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sand text-brass"><MapPin className="size-6" /></span>
+        <span><span class="block text-[13px] text-muted">{t.contactPage.region}</span><span class="text-[16px]">{t.contactPage.regionText}</span></span>
+      </div>
+      <div class="flex items-center gap-2 pt-2">
+        <span class="mr-2 text-[14px] text-muted">{home.contact.followUsLabel}</span>
+        <a href={company.social.instagram} target="_blank" rel="noopener" aria-label="Instagram" class="inline-flex size-10 items-center justify-center rounded-full border border-line hover:border-ink"><InstagramIcon size={16} /></a>
+        <a href={company.social.facebook} target="_blank" rel="noopener" aria-label="Facebook" class="inline-flex size-10 items-center justify-center rounded-full border border-line hover:border-ink"><FacebookIcon size={16} /></a>
+        <a href={company.social.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" class="inline-flex size-10 items-center justify-center rounded-full border border-line hover:border-ink"><LinkedinIcon size={16} /></a>
+        <a href={company.social.youtube} target="_blank" rel="noopener" aria-label="YouTube" class="inline-flex size-10 items-center justify-center rounded-full border border-line hover:border-ink"><YoutubeIcon size={17} /></a>
+      </div>
+      <a href={L("/offerte")} class="mt-4 flex items-center justify-between rounded-[var(--radius-card)] bg-brass p-6 text-white transition hover:bg-brass-dark">
+        <span><span class="block font-display text-[22px]">{t.nav.quote}</span><span class="text-[14px] text-white/80">{t.quote.side1}</span></span>
+        <ArrowRight className="size-6" />
+      </a>
+    </div>
+    <div class="card p-7 sm:p-10">
+      <h2 class="mb-6 text-[30px]">{t.contactPage.formTitle}</h2>
+      <ContactForm client:load lang={lang} t={home.contact.form} tf={t.form} />
+    </div>
+  </div>
+</Base>

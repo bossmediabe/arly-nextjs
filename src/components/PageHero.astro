@@ -1,0 +1,43 @@
+---
+import { ChevronRight } from "lucide-react";
+import type { HeroImage } from "@/data/heroes";
+interface Crumb { label: string; href?: string }
+interface Props { eyebrow?: string; title: string; text?: string; crumbs?: Crumb[]; dark?: boolean; image?: HeroImage }
+const { eyebrow, title, text, crumbs = [], image } = Astro.props;
+const dark = Astro.props.dark || !!image;
+---
+<section class:list={["relative isolate overflow-hidden", dark ? "bg-ink text-white" : "bg-paper border-b border-line"]}>
+  {image ? (
+    <>
+      {image.strips ? (
+        <div class="absolute inset-y-0 -left-[8%] -right-[8%] -z-20 flex gap-[3px] bg-ink" aria-hidden="true">
+          {image.strips.map((src, i) => (
+            <div class:list={["hero-strip relative flex-1 -skew-x-[14deg] overflow-hidden", i > 4 && "max-md:hidden"]} style={`animation-delay:${i * 70}ms`}>
+              <img src={src} alt="" class="absolute inset-y-0 left-1/2 h-full w-[260%] max-w-none -translate-x-1/2 skew-x-[14deg] object-cover" loading="eager" decoding="async" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <img src={image.src} alt="" class="hero-photo absolute inset-0 -z-20 h-full w-full object-cover" style={`object-position:${image.pos ?? "center"}`} loading="eager" fetchpriority="high" decoding="async" />
+      )}
+      <div class:list={["absolute inset-0 -z-10", image.strips ? "bg-gradient-to-r from-ink/95 via-ink/70 to-ink/30 max-md:from-ink/90 max-md:via-ink/75 max-md:to-ink/55" : image.overlay === "soft" ? "bg-gradient-to-r from-ink/85 via-ink/45 to-ink/5 max-md:from-ink/80 max-md:via-ink/60 max-md:to-ink/40" : "bg-gradient-to-r from-ink via-ink/85 to-ink/30 max-md:bg-gradient-to-b max-md:from-ink/90 max-md:via-ink/80 max-md:to-ink/60"]} aria-hidden="true"></div>
+      <div class="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-ink/50 to-transparent" aria-hidden="true"></div>
+    </>
+  ) : dark && <div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>}
+  <div class:list={["wrap relative", image?.overlay === "soft" || image?.strips ? "py-14 sm:py-16 lg:py-[4.5rem]" : image ? "py-16 sm:py-24 lg:py-28" : "py-14 sm:py-20"]}>
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" class:list={["mb-8 flex flex-wrap items-center gap-1.5 text-[13.5px]", dark ? "text-white/60" : "text-muted"]}>
+        {crumbs.map((c, i) => (
+          <>
+            {i > 0 && <ChevronRight className="size-3.5" />}
+            {c.href ? <a href={c.href} class:list={["transition", dark ? "hover:text-white" : "hover:text-ink"]}>{c.label}</a> : <span class:list={[dark ? "text-white" : "text-ink"]} aria-current="page">{c.label}</span>}
+          </>
+        ))}
+      </nav>
+    )}
+    {eyebrow && <span class:list={["eyebrow", dark && "!text-oak"]}>{eyebrow}</span>}
+    <h1 class="mt-4 max-w-4xl text-[40px] leading-[1.05] sm:text-[56px] lg:text-[64px]">{title}</h1>
+    {text && <p class:list={["mt-5 max-w-2xl text-[17px] leading-relaxed sm:text-[18px]", dark ? "text-white/75" : "text-muted"]}>{text}</p>}
+    <slot />
+  </div>
+</section>

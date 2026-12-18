@@ -1,0 +1,6 @@
+---
+import View from "@/views/ToolsIndex.astro";
+import { prefixedLangPaths, type Lang } from "@/i18n/config";
+export const getStaticPaths = prefixedLangPaths;
+---
+<View lang={Astro.params.lang as Lang} />

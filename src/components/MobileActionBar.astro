@@ -1,0 +1,17 @@
+---
+import { Phone, MessageCircle, FileText } from "lucide-react";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { company } from "@/data/company";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useUI(lang);
+---
+<!-- Contact always one tap away on phones. -->
+<div class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5 backdrop-blur-xl md:hidden" data-floating>
+  <div class="grid grid-cols-[1fr_1fr_1.6fr] gap-2">
+    <a href={company.phoneHref} class="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-line py-2 text-[12px] font-semibold"><Phone className="size-4.5 text-brass" />{t.nav.call}</a>
+    <a href={company.whatsappHref} target="_blank" rel="noopener" class="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-line py-2 text-[12px] font-semibold"><MessageCircle className="size-4.5 text-[#25a35a]" />{t.nav.whatsapp}</a>
+    <a href={localizePath("/offerte", lang)} class="flex items-center justify-center gap-2 rounded-xl bg-brass py-2 text-[14px] font-semibold text-white"><FileText className="size-4.5" />{t.nav.quote}</a>
+  </div>
+</div>

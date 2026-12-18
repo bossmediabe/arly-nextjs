@@ -1,0 +1,22 @@
+---
+import { Phone, MessageCircle, Check, ArrowRight } from "lucide-react";
+import { localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { company } from "@/data/company";
+interface Props { lang: Lang; work?: string; title?: string }
+const { lang, work, title } = Astro.props;
+const t = useUI(lang);
+const href = `${localizePath("/offerte", lang)}${work ? `?werk=${encodeURIComponent(work)}` : ""}`;
+---
+<aside class="rounded-[var(--radius-card)] bg-ink p-7 text-white shadow-[var(--shadow-lift)] lg:sticky lg:top-28">
+  <p class="font-display text-[26px] leading-tight">{title ?? t.quick.title}</p>
+  <ul class="mt-5 space-y-2.5 text-[14.5px] text-white/80">
+    {[t.quote.side1, t.quote.side2, t.quote.side3].map((x) => <li class="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-oak" />{x}</li>)}
+  </ul>
+  <a href={href} class="btn-brass mt-7 w-full">{t.nav.quote}<ArrowRight className="size-4" /></a>
+  <div class="mt-6 border-t border-white/10 pt-5">
+    <p class="text-[13px] text-white/55">{t.quote.sideCall}</p>
+    <a href={company.phoneHref} class="mt-2 flex items-center gap-2 text-[18px] font-semibold"><Phone className="size-4 text-oak" />{company.phone}</a>
+    <a href={company.whatsappHref} target="_blank" rel="noopener" class="mt-2 flex items-center gap-2 text-[15px] text-white/80 hover:text-white"><MessageCircle className="size-4 text-[#3cc073]" />WhatsApp</a>
+  </div>
+</aside>

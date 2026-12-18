@@ -1,0 +1,22 @@
+---
+import { LOCALES, LANG_LABELS, localizePath, type Lang } from "@/i18n/config";
+interface Props { lang: Lang; path: string; tone?: "light" | "dark" }
+const { lang, path, tone = "dark" } = Astro.props;
+---
+<nav aria-label="Language" class="flex items-center gap-1">
+  {LOCALES.map((l) => (
+    <a
+      href={localizePath(path, l)}
+      hreflang={LANG_LABELS[l].htmlLang}
+      lang={LANG_LABELS[l].htmlLang}
+      aria-current={l === lang ? "true" : undefined}
+      title={LANG_LABELS[l].name}
+      class:list={[
+        "rounded-full px-2.5 py-1 text-[12px] font-semibold tracking-wider transition",
+        tone === "light"
+          ? l === lang ? "bg-white text-ink" : "text-white/70 hover:text-white"
+          : l === lang ? "bg-ink text-white" : "text-muted hover:text-ink",
+      ]}
+    >{LANG_LABELS[l].short}</a>
+  ))}
+</nav>

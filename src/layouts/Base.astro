@@ -1,0 +1,86 @@
+---
+import "@/styles/global.css";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import MobileActionBar from "@/components/MobileActionBar.astro";
+import AdvisorChat from "@/components/islands/AdvisorChat";
+import { LOCALES, LANG_LABELS, localizePath, type Lang } from "@/i18n/config";
+import { useUI } from "@/i18n/ui";
+import { company } from "@/data/company";
+
+interface Props {
+  lang: Lang;
+  /** Unprefixed path of this page ("/diensten"), used for hreflang + language switcher. */
+  path: string;
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  /** Hide the floating advisor (e.g. on the advisor page itself). */
+  hideChat?: boolean;
+}
+const { lang, path, title, description, image = "/og-image.jpg", noindex = false, hideChat = false } = Astro.props;
+const t = useUI(lang);
+const site = Astro.site!;
+const canonical = new URL(localizePath(path, lang), site).href;
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "GeneralContractor",
+  name: company.name,
+  slogan: company.tagline,
+  url: site.href,
+  logo: new URL("/brand/icon-512.png", site).href,
+  image: new URL("/og-image.jpg", site).href,
+  email: company.email,
+  telephone: company.phone,
+  areaServed: [{ "@type": "Country", name: "België" }],
+  sameAs: Object.values(company.social),
+  knowsLanguage: ["nl", "fr", "en"],
+};
+---
+<!doctype html>
+<html lang={LANG_LABELS[lang].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={LANG_LABELS[l].htmlLang} href={new URL(localizePath(path, l), site).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, "nl"), site).href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/brand/icon-180.png" />
+    <meta name="theme-color" content="#0c1529" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ARLY Construct" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, site).href} />
+    <meta property="og:locale" content={LANG_LABELS[lang].ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+  </head>
+  <body class="min-h-screen">
+    <Header lang={lang} path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} path={path} />
+    <MobileActionBar lang={lang} />
+    {!hideChat && <AdvisorChat client:idle lang={lang} t={t.chat} variant="floating" />}
+    <script>
+      // Browsers without IntersectionObserver show everything at once instead of leaving it invisible.
+      if (!("IntersectionObserver" in window)) document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in"));
+      else {
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }),
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

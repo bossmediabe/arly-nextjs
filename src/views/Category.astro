@@ -1,0 +1,30 @@
+---
+import { ArrowUpRight } from "lucide-react";
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/PageHero.astro";
+import QuoteAside from "@/components/QuoteAside.astro";
+import { localizePath, type Lang } from "@/i18n/config";
+import { getDienstenContent } from "@/data";
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const { categories, services, dienstenUi: ui } = getDienstenContent(lang);
+const cat = categories.find((c) => c.slug === slug)!;
+const items = services.filter((s) => s.categorySlug === slug);
+const L = (p: string) => localizePath(p, lang);
+import { pageHero } from "@/data/heroes";
+---
+<Base lang={lang} path={`/diensten/categorie/${slug}`} title={`${cat.title} — ARLY Construct`} description={cat.intro}>
+  <PageHero image={pageHero.services} eyebrow={String(cat.number).padStart(2, "0")} title={cat.title} text={cat.intro} crumbs={[{ label: ui.home, href: L("/") }, { label: ui.servicesCrumb, href: L("/diensten") }, { label: cat.title }]} />
+  <div class="wrap grid gap-12 py-16 lg:grid-cols-[1fr_340px] lg:py-20">
+    <div class="grid gap-5 sm:grid-cols-2">
+      {items.map((s) => (
+        <a href={L(`/diensten/dienst/${s.slug}`)} class="group card flex flex-col p-7 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]" data-reveal>
+          <h2 class="text-[23px] leading-snug">{s.title}</h2>
+          <p class="mt-3 line-clamp-5 flex-1 text-[15px] leading-relaxed text-muted">{s.shortDescription}</p>
+          <span class="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold">{ui.viewDetails}<ArrowUpRight className="size-4 text-brass" /></span>
+        </a>
+      ))}
+    </div>
+    <div><QuoteAside lang={lang} work={cat.title} /></div>
+  </div>
+</Base>

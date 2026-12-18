@@ -1,0 +1,10 @@
+---
+import type { Paragraph } from "@/data/types";
+interface Props { body: Paragraph[] }
+const { body } = Astro.props;
+---
+<div class="prose-arly">
+  {body.map((p) => (
+    <p>{p.map((r) => (r.bold && r.italic ? <strong><em>{r.text}</em></strong> : r.bold ? <strong>{r.text}</strong> : r.italic ? <em>{r.text}</em> : r.text))}</p>
+  ))}
+</div>
