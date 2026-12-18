@@ -7,8 +7,8 @@ dist/
 .env*
 !.env.example
 
-# runtime data
-data/
+# runtime data (root only: src/data/ is site content and must be committed)
+/data/
 
 # raw client source material (photos, videos, presentation PDF); processed assets live in public/
 kaynak/
